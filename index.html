@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology Master Learning App</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    padding:0;
+    background:#e8f5e9;
+    text-align:center;
+}
+header{
+    background:#2e7d32;
+    color:white;
+    padding:20px;
+}
+.container{
+    padding:20px;
+}
+button{
+    background:#2e7d32;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    margin:10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+button:hover{
+    background:#1b5e20;
+}
+.card{
+    background:white;
+    margin:15px auto;
+    padding:15px;
+    max-width:700px;
+    border-radius:10px;
+    box-shadow:0 0 8px rgba(0,0,0,0.2);
+}
+.hidden{
+    display:none;
+}
+.progress{
+    width:100%;
+    background:#ccc;
+    border-radius:10px;
+    overflow:hidden;
+}
+.progress-bar{
+    height:20px;
+    width:0%;
+    background:#4caf50;
+}
+.option{
+    display:block;
+    width:90%;
+    max-width:500px;
+    margin:10px auto;
+}
+.score{
+    font-size:22px;
+    font-weight:bold;
+    color:#2e7d32;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Biology Master Learning App</h1>
+<p>Learn Biology and Test Your Knowledge</p>
+</header>
+<div class="container">
+<div id="home">
+    <button onclick="showLessons()">📚 Learn Biology</button>
+    <button onclick="startQuiz()">📝 Take Quiz</button>
+</div>
+<div id="lessons" class="hidden">
+<div class="card">
+<h2>1. Cell Structure and Function</h2>
+<p>The cell is the basic unit of life. Cells contain organelles such as the nucleus, mitochondria and ribosomes that perform vital functions.</p>
+</div>
+<div class="card">
+<h2>2. Nutrition</h2>
+<p>Nutrition is the process by which organisms obtain and utilize food for growth, energy and repair.</p>
+</div>
+<div class="card">
+<h2>3. Respiration</h2>
+<p>Respiration is the release of energy from food substances within living cells.</p>
+</div>
+<div class="card">
+<h2>4. Transport System</h2>
+<p>Transport systems move substances such as nutrients, gases and waste products throughout the body.</p>
+</div>
+<div class="card">
+<h2>5. Excretion</h2>
+<p>Excretion is the removal of metabolic waste products from the body.</p>
+</div>
+<button onclick="goHome()">🏠 Home</button>
+</div>
+<div id="quiz" class="hidden">
+<h2>Biology Quiz</h2>
+<div class="progress">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+<p id="questionNumber"></p>
+<div class="card">
+<h3 id="question"></h3>
+<button class="option" onclick="checkAnswer(0)" id="opt0"></button>
+<button class="option" onclick="checkAnswer(1)" id="opt1"></button>
+<button class="option" onclick="checkAnswer(2)" id="opt2"></button>
+<button class="option" onclick="checkAnswer(3)" id="opt3"></button>
+<p id="feedback"></p>
+</div>
+<p class="score">Score: <span id="score">0</span></p>
+</div>
+<div id="result" class="hidden">
+<h2>Quiz Completed</h2>
+<h3 id="finalScore"></h3>
+<h3 id="grade"></h3>
+<button onclick="restartQuiz()">🔄 Restart Quiz</button>
+<button onclick="goHome()">🏠 Home</button>
+</div>
+</div>
+<script>
+const questions = [
+{
+question:"What is the basic unit of life?",
+options:["Tissue","Cell","Organ","System"],
+answer:1
+},
+{
+question:"Which organelle controls cell activities?",
+options:["Mitochondria","Ribosome","Nucleus","Vacuole"],
+answer:2
+},
+{
+question:"Plants make food through?",
+options:["Digestion","Respiration","Photosynthesis","Excretion"],
+answer:2
+},
+{
+question:"What gas is needed for respiration?",
+options:["Nitrogen","Oxygen","Hydrogen","Carbon dioxide"],
+answer:1
+},
+{
+question:"Blood transports substances through the?",
+options:["Digestive system","Circulatory system","Nervous system","Excretory system"],
+answer:1
+},
+{
+question:"Which organ removes urea from blood?",
+options:["Heart","Lungs","Kidney","Liver"],
+answer:2
+},
+{
+question:"Inheritance of traits is studied in?",
+options:["Ecology","Genetics","Nutrition","Anatomy"],
+answer:1
+},
+{
+question:"The green pigment in plants is?",
+options:["Haemoglobin","Melanin","Chlorophyll","Keratin"],
+answer:2
+},
+{
+question:"A group of similar cells forms a?",
+options:["Organ","System","Tissue","Organism"],
+answer:2
+},
+{
+question:"Which process removes waste products?",
+options:["Nutrition","Excretion","Growth","Movement"],
+answer:1
+}
+];
+let currentQuestion = 0;
+let score = 0;
+function showLessons(){
+document.getElementById("home").classList.add("hidden");
+document.getElementById("lessons").classList.remove("hidden");
+}
+function goHome(){
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("lessons").classList.add("hidden");
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+}
+function startQuiz(){
+currentQuestion = 0;
+score = 0;
+document.getElementById("score").innerText = score;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("lessons").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+loadQuestion();
+}
+function loadQuestion(){
+let q = questions[currentQuestion];
+document.getElementById("questionNumber").innerText =
+"Question " + (currentQuestion+1) + " of " + questions.length;
+document.getElementById("question").innerText = q.question;
+document.getElementById("opt0").innerText = q.options[0];
+document.getElementById("opt1").innerText = q.options[1];
+document.getElementById("opt2").innerText = q.options[2];
+document.getElementById("opt3").innerText = q.options[3];
+document.getElementById("feedback").innerText = "";
+let progress = ((currentQuestion)/questions.length)*100;
+document.getElementById("progressBar").style.width = progress + "%";
+}
+function checkAnswer(selected){
+if(selected === questions[currentQuestion].answer){
+score++;
+document.getElementById("score").innerText = score;
+document.getElementById("feedback").innerHTML =
+"<span style='color:green'>Correct!</span>";
+}else{
+document.getElementById("feedback").innerHTML =
+"<span style='color:red'>Incorrect!</span>";
+}
+setTimeout(()=>{
+currentQuestion++;
+if(currentQuestion < questions.length){
+loadQuestion();
+}else{
+showResult();
+}
+},800);
+}
+function showResult(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("progressBar").style.width = "100%";
+document.getElementById("finalScore").innerText =
+"You scored " + score + " out of " + questions.length;
+let level = "";
+if(score <= 4){
+level = "Beginner";
+}
+else if(score <= 7){
+level = "Intermediate";
+}
+else{
+level = "Advanced";
+}
+document.getElementById("grade").innerText =
+"Level: " + level;
+}
+function restartQuiz(){
+startQuiz();
+}
+</script>
+</body>
+  </html>
